@@ -14,6 +14,13 @@ Three input representations will be compared:
 
 The objective is to establish whether background information, background removal, or sign-region cropping provides the most effective image representation for NSL recognition.
 
+> **Latest implementation status (November 2026):** A1, A2, A3, integrity
+> auditing, an exact-clean external evaluation, a local sign-to-speech
+> prototype, and deployment code are now implemented. The initial C1
+> combined-data checkpoint has an external X/Y label-mapping defect and is not
+> the final model. Corrected C2 training is in progress. Jump to the
+> [implementation update and current results](#10-implementation-update-experiments-integrity-controls-and-prototype).
+
 ---
 
 ## Table of Contents
@@ -26,8 +33,9 @@ The objective is to establish whether background information, background removal
 6. [Original Baseline and Proposed System](#6-original-baseline-and-proposed-system)
 7. [Training and Evaluation Strategy](#7-training-and-evaluation-strategy)
 8. [Model Selection and YOLO26 Baseline](#8-model-selection-and-yolo26-baseline)
-9. Verification, Reproducibility, and Remaining Work](#9-verification-reproducibility-and-remaining-work)
-10. [References](#10-references)
+9. [Verification, Reproducibility, and Remaining Work](#9-verification-reproducibility-and-remaining-work)
+10. [Implementation Update: Experiments, Integrity Controls, and Prototype](#10-implementation-update-experiments-integrity-controls-and-prototype)
+11. [References](#11-references)
 
 ---
 
