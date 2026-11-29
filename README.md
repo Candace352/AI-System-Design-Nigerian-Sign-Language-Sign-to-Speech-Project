@@ -715,7 +715,105 @@ The following work remains before final evaluation:
 
 ---
 
-# 10. References
+# 10. Implementation Update: Experiments, Integrity Controls, and Prototype
+
+The sections above preserve the initial diagnostic work and strategy. The work
+below records implementation evidence completed after that phase. Where a
+later result contradicts an earlier plan or placeholder, the later result is
+authoritative.
+
+## 10.1 Completed preprocessing experiments
+
+| Run | Representation | Evaluation split | Precision | Recall | mAP50 | mAP50-95 | Decision |
+|---|---|---|---:|---:|---:|---:|---|
+| A1 | Full image | Internal development test, 701 images | 0.841 | 0.815 | 0.873 | 0.568 | Selected deployable baseline |
+| A2 | Background removed | Internal validation | 0.792 | 0.711 | 0.794 | 0.514 | Rejected: performance decreased |
+| A3 | Ground-truth region crop | Internal validation | 0.883 | 0.741 | 0.866 | 0.784 | Oracle diagnostic only; a live frame has no ground-truth crop |
+
+The experiments support full images as the practical preprocessing choice.
+A3 demonstrates useful upper-bound information, but it is not a valid deployed
+pipeline because it relies on annotation coordinates unavailable at inference.
+
+## 10.2 External evaluation and integrity findings
+
+The public NSL alphanumeric dataset was audited before external evaluation.
+
+| Integrity check | Finding | Interpretation |
+|---|---:|---|
+| External images | Train: 23,507; validation: 5,037; test: 5,038 | Source split sizes |
+| Exact cross-split pairs | 17 | Leakage exists in the supplied split |
+| Near-duplicate candidates | 422,239 at dHash distance <= 5 | Screening candidates, not confirmed duplicates |
+| Signer metadata | Not supplied | Signer independence cannot be verified |
+| Exact-clean test | 3,480 compatible images | Nine exact-overlap test images removed |
+
+On the exact-clean external test, A1 reached precision **0.475**, recall
+**0.315**, mAP50 **0.291**, and mAP50-95 **0.145**. This confirms substantial
+domain shift between the original data and the external recording environment;
+removing the nine exact test overlaps did not change that conclusion.
+
+### C1 mapping defect and corrected C2 experiment
+
+An early combined-data C1 experiment reported very high external scores.
+Subsequent inspection exposed a label-mapping defect: its preparation code
+manually assumed 33 source classes, including `x`. The source YAML actually
+defines 32 classes and identifies raw class ID 31 as `y`. C1 therefore trained
+external Y images as X. On the exact-clean test, all 154 true Y images were
+predicted as X. C1's aggregate score is therefore not a valid final result.
+
+The corrected C2 pipeline reads the external YAML directly, maps raw ID 31 to
+Y, creates exact-hash-disjoint external train/validation/test sets, and starts
+from A1 weights. C2 training is in progress. Its untouched exact-clean test is
+the final external comparison; results will be added to `RESULTS.md` after the
+run completes.
+
+## 10.3 Runnable system components
+
+The repository now includes the implementation required to reproduce the
+project work:
+
+```text
+scripts/audit_split_integrity.py            exact + near duplicate audit
+scripts/prepare_exact_clean_external_test.py clean external evaluation builder
+scripts/prepare_c2_corrected_dataset.py    YAML-driven corrected C2 data builder
+scripts/evaluate_models.py                  reusable YOLO evaluation summaries
+scripts/calibrate_confidence_threshold.py  validation-only threshold selection
+scripts/benchmark_inference.py              latency/FPS measurement
+realtime_sign_to_speech.py                  webcam, stability gate, and speech
+deployment/app.py                           Gradio browser prototype
+deployment/Dockerfile                       container recipe
+```
+
+For the local webcam prototype, place a selected final checkpoint outside Git,
+then run:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements-demo.txt
+python3 realtime_sign_to_speech.py --weights /path/to/final_best.pt --mute
+```
+
+Remove `--mute` only after verifying the confidence and temporal-stability
+behaviour. On macOS, grant the terminal Camera permission under **System
+Settings -> Privacy & Security -> Camera**. Press `q` to end the demo.
+
+## 10.4 Reproducibility and responsible reporting
+
+Detailed numerical results, experiment decisions, and remaining tasks are in:
+
+- [RESULTS.md](RESULTS.md)
+- [docs/EXPERIMENT_LOG.md](docs/EXPERIMENT_LOG.md)
+- [PROJECT_FINISH_CHECKLIST.md](PROJECT_FINISH_CHECKLIST.md)
+
+Raw datasets, annotations, generated splits, Kaggle caches, and model weights
+are deliberately excluded from Git. Any presentation or report must state the
+remaining limitations: unresolved near-duplicate candidates, missing signer
+metadata, isolated-sign scope, and the C1 mapping defect. No result should be
+represented as evidence of unrestricted real-world NSL translation.
+
+---
+
+# 11. References
 
 1. Kolawole, S., Osakuade, O., Saxena, N., & Olorisade, B. K. (2021). *Sign-to-Speech Model for Sign Language Understanding: A Case Study of Nigerian Sign Language.* [arXiv:2111.00995](https://arxiv.org/abs/2111.00995).
 
