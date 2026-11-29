@@ -219,7 +219,23 @@ python3 realtime_sign_to_speech.py --weights /path/to/final_best.pt --mute
 
 Remove `--mute` only when speech is wanted. Press `q` to end the demo.
 
-### Browser and container deployment
+### Live browser deployment
+
+The baseline A1 model is deployed as a public Hugging Face Space:
+[**NSL Sign Recognition Demo**](https://huggingface.co/spaces/Candace352/nsl-sign-to-speech-demo).
+
+It accepts an uploaded image or a single webcam snapshot, returns the detected
+isolated sign with a confidence value and annotated bounding box, and is hosted
+on Hugging Face ZeroGPU. The demo deliberately does **not** auto-speak a
+prediction: its purpose is to make the recognition result and confidence
+visible during technical evaluation. Camera access is requested by the browser
+only when the user chooses **Capture from camera**.
+
+This public demo currently uses A1 because C2 is still training and undergoing
+its leakage-aware external evaluation. Once C2 is verified, the checkpoint can
+replace `model/best.pt` in the Space without changing the interface.
+
+### Local browser and container deployment
 
 `deployment/app.py` provides a Gradio image/camera-frame interface, and
 `deployment/Dockerfile` packages the service for a container platform.
@@ -232,10 +248,11 @@ docker build -t nsl-sign-to-speech -f deployment/Dockerfile .
 docker run -p 7860:7860 nsl-sign-to-speech
 ```
 
-The repository is cloud-ready but does **not** yet claim a live public endpoint.
-The final deployment task is to load the selected C2 checkpoint, deploy the
-container, confirm a valid request/response, measure end-to-end latency, and
-keep credentials outside Git.
+The repository includes both a public browser demo and a portable container
+configuration. Remaining deployment work is to substitute the verified C2
+checkpoint when available, confirm a representative end-to-end request/response
+with that final model, measure latency, and keep any future credentials outside
+Git.
 
 ## 10. Reproduce the pipeline
 
@@ -294,7 +311,8 @@ fixed training seed, runnable prototype code, container configuration, and a
 clear record of unresolved limits. Before the evaluation session, the remaining
 items are: finish C2, evaluate it once on the clean test, calibrate the
 confidence threshold on validation data, benchmark the chosen checkpoint,
-verify the local camera demo, and deploy the container to a live endpoint.
+verify the local camera demo, replace A1 with the verified C2 checkpoint in the
+live Space, and measure final endpoint latency.
 
 ## References
 
