@@ -132,13 +132,13 @@ The diagnosis was decisive: on the clean external test, **all 154 true Y
 images were predicted as X**. C1's high aggregate score must therefore not be
 presented as a valid final result or used as the final prototype checkpoint.
 
-### C2: corrected run in progress
+### C2: corrected compatible-data adaptation
 
 C2 fixes the mapping defect by reading the external `dataset.yaml` directly.
 It creates exact-hash-disjoint external train, validation, and test partitions;
 starts from A1 weights; then trains on original training data plus correctly
-mapped external training images. C2 will be evaluated once on its generated
-clean external test after training completes.
+mapped external training images. The recovered 40-epoch C2 run was evaluated
+once on the generated clean external test.
 
 ## 7. Results and what they mean
 
@@ -172,6 +172,27 @@ mAP50-95 0.934), but these are not valid final results because of the external
 X/Y mapping defect. The per-class Y failure is retained as error-analysis
 evidence, not hidden. C2 is the final corrected comparison.
 
+### C2 external result: corrected compatible-data result
+
+On the 3,480-image exact-hash-clean external test, C2 achieved:
+
+| Metric | Value |
+|---|---:|
+| Precision | 0.999 |
+| Recall | 1.000 |
+| mAP50 | 1.000 |
+| mAP50-95 | 0.975 |
+
+This establishes that adding correctly mapped, compatible external training
+data can substantially improve performance on the held-out split from that
+external source. The C2 per-class `Y` mAP50-95 is **0.980**, confirming that
+the C1 `Y`-to-`X` mapping failure was corrected.
+
+This is **not** a claim of fully independent real-world generalisation. The
+source lacks signer metadata and its dHash audit produced 422,239
+near-duplicate candidates; C2's test is exact-hash-disjoint, not proven
+near-duplicate- or signer-disjoint.
+
 ### Inference-speed evidence
 
 During T4 GPU validation, the observed C1 pipeline timing was approximately
@@ -195,10 +216,10 @@ single overall metric:
   internal validation performance.
 - A3 shows that an oracle crop can overstate deployable performance.
 
-After C2 completes, the final robustness pack will include its clean external
-metrics, confusion matrix, PR/F1 curves, representative successes/failures,
-and the selected operating threshold. No result will be described as proof of
-general NSL translation.
+The final robustness pack includes C2's clean external metrics and saved
+evaluation plots. The remaining work is confidence-threshold calibration,
+representative success/failure review, and a webcam/cloud latency benchmark.
+No result is described as proof of general NSL translation.
 
 ## 9. Working prototype and cloud readiness
 
@@ -221,7 +242,7 @@ Remove `--mute` only when speech is wanted. Press `q` to end the demo.
 
 ### Live browser deployment
 
-The baseline A1 model is deployed as a public Hugging Face Space:
+The corrected C2 model is deployed as a public Hugging Face Space:
 [**NSL Sign Recognition Demo**](https://huggingface.co/spaces/Candace352/nsl-sign-to-speech-demo).
 
 It accepts an uploaded image or a single webcam snapshot, returns the detected
@@ -231,9 +252,8 @@ prediction: its purpose is to make the recognition result and confidence
 visible during technical evaluation. Camera access is requested by the browser
 only when the user chooses **Capture from camera**.
 
-This public demo currently uses A1 because C2 is still training and undergoing
-its leakage-aware external evaluation. Once C2 is verified, the checkpoint can
-replace `model/best.pt` in the Space without changing the interface.
+The Space now loads the verified C2 checkpoint. Its model card and this README
+retain the exact-hash-only and missing-signer-metadata limitations above.
 
 ### Local browser and container deployment
 
@@ -249,10 +269,9 @@ docker run -p 7860:7860 nsl-sign-to-speech
 ```
 
 The repository includes both a public browser demo and a portable container
-configuration. Remaining deployment work is to substitute the verified C2
-checkpoint when available, confirm a representative end-to-end request/response
-with that final model, measure latency, and keep any future credentials outside
-Git.
+configuration. Remaining deployment work is to benchmark a representative
+end-to-end request/response with C2, calibrate the operating threshold, and
+keep any future credentials outside Git.
 
 ## 10. Reproduce the pipeline
 
@@ -309,10 +328,9 @@ The repository directly supports the evaluation criteria through data audit
 scripts, split controls, baseline/ablation comparison, metrics, error analysis,
 fixed training seed, runnable prototype code, container configuration, and a
 clear record of unresolved limits. Before the evaluation session, the remaining
-items are: finish C2, evaluate it once on the clean test, calibrate the
-confidence threshold on validation data, benchmark the chosen checkpoint,
-verify the local camera demo, replace A1 with the verified C2 checkpoint in the
-live Space, and measure final endpoint latency.
+items are: calibrate the confidence threshold on validation data, benchmark
+the C2 checkpoint, verify the local camera demo, and measure final endpoint
+latency.
 
 ## References
 
