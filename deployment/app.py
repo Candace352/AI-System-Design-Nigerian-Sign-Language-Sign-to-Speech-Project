@@ -27,8 +27,13 @@ MODEL = YOLO(str(WEIGHTS))
 def predict(image, confidence: float):
     if image is None:
         return None, "Please capture or upload an image."
+    # Gradio supplies RGB NumPy images. Ultralytics treats NumPy frames as
+    # OpenCV-style BGR, so convert before inference; otherwise the channel swap
+    # can materially change a sign prediction. result.plot() returns BGR and is
+    # converted back to RGB below for browser display.
+    bgr_image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     result = MODEL(
-        image,
+        bgr_image,
         conf=float(confidence),
         imgsz=INFERENCE_IMAGE_SIZE,
         device="cpu",
