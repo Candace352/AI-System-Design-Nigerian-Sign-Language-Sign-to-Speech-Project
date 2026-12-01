@@ -269,9 +269,12 @@ docker run -p 7860:7860 nsl-sign-to-speech
 ```
 
 The repository includes both a public browser demo and a portable container
-configuration. Remaining deployment work is to benchmark a representative
-end-to-end request/response with C2, calibrate the operating threshold, and
-keep any future credentials outside Git.
+configuration. It also includes a Render Blueprint (`render.yaml`) that
+deploys the same C2 container on a CPU web service. See
+[deployment/RENDER.md](deployment/RENDER.md) for the exact Render settings.
+The free Render service sleeps while idle, so its first request may take about
+a minute to wake. Remaining deployment work is to benchmark a representative
+end-to-end request/response with C2 and calibrate the operating threshold.
 
 ## 10. Reproduce the pipeline
 
