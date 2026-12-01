@@ -1,6 +1,7 @@
 # Runtime for the browser demo. No PyTorch/Ultralytics: the C2 checkpoint is
 # served as models/C2_best.onnx (see scripts/export_c2_onnx.py) to fit 512 MB.
 gradio==5.36.2
+requests  # imported by gradio 5.36 but not declared; was previously pulled in by ultralytics
 onnxruntime==1.32.0
 opencv-python-headless
 numpy
