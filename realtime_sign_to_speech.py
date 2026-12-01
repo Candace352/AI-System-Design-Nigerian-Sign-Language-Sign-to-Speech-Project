@@ -19,7 +19,7 @@ from ultralytics import YOLO
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
-DEFAULT_WEIGHTS = PROJECT_DIR / "models" / "C1_best.pt"
+DEFAULT_WEIGHTS = PROJECT_DIR / "models" / "C2_best.pt"
 
 
 def parse_args() -> argparse.Namespace:
@@ -27,7 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--weights",
         default=str(DEFAULT_WEIGHTS),
-        help="Path to trained best.pt weights (defaults to models/C1_best.pt).",
+        help="Path to trained best.pt weights (defaults to models/C2_best.pt).",
     )
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--conf", type=float, default=0.65, help="Minimum detection confidence.")

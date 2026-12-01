@@ -4,6 +4,18 @@ This deployment is a public CPU-based Gradio interface for the corrected C2
 checkpoint. It is designed for demonstration and evaluation, not for a
 production sign-language service.
 
+## Free-instance settings
+
+The free Render service is CPU-only and memory-constrained. The Docker image
+installs the official CPU-only PyTorch wheel, runs one inference request at a
+time, and uses 416-pixel inference for the browser demo. These choices do not
+change the trained C2 checkpoint. They reduce the deployment's memory peak and
+response time relative to the original 640-pixel CPU configuration.
+
+The free instance may still sleep while idle and take roughly a minute to wake.
+For a reliability-critical or concurrent public service, use a larger paid
+instance and benchmark the chosen configuration separately.
+
 ## What is deployed
 
 - `deployment/app.py` loads `models/C2_best.pt`.

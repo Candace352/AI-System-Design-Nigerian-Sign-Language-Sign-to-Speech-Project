@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cv2
 import gradio as gr
+import torch
 from ultralytics import YOLO
 
 
@@ -14,13 +15,26 @@ ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "models" / "C2_best.pt"
 if not WEIGHTS.is_file():
     raise FileNotFoundError(f"Missing deployment model: {WEIGHTS}")
+
+# The public Render service is CPU-only and memory constrained. One inference
+# thread and a smaller deployment image size prevent concurrent requests from
+# exhausting the Free instance while leaving the trained checkpoint unchanged.
+torch.set_num_threads(int(os.getenv("TORCH_NUM_THREADS", "1")))
+INFERENCE_IMAGE_SIZE = int(os.getenv("INFERENCE_IMAGE_SIZE", "416"))
 MODEL = YOLO(str(WEIGHTS))
 
 
 def predict(image, confidence: float):
     if image is None:
         return None, "Please capture or upload an image."
-    result = MODEL(image, conf=confidence, imgsz=640, verbose=False)[0]
+    result = MODEL(
+        image,
+        conf=float(confidence),
+        imgsz=INFERENCE_IMAGE_SIZE,
+        device="cpu",
+        max_det=1,
+        verbose=False,
+    )[0]
     annotated = cv2.cvtColor(result.plot(), cv2.COLOR_BGR2RGB)
     if result.boxes is None or len(result.boxes) == 0:
         return annotated, "No supported isolated sign detected above the confidence threshold."
@@ -37,6 +51,9 @@ demo = gr.Interface(
     title="Nigerian Sign Language - C2 Sign Recognition",
     description="Prototype for supported isolated signs. This is not a sentence-level translator.",
 )
+# Process one request at a time. This is deliberate for the small free CPU
+# instance; it avoids two simultaneous image requests doubling peak memory.
+demo = demo.queue(default_concurrency_limit=1, max_size=1)
 
 
 if __name__ == "__main__":

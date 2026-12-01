@@ -6,13 +6,14 @@
 - [x] Record the finding: 17 exact cross-split pairs; signer independence cannot be confirmed without metadata.
 - [x] Run `scripts/prepare_exact_clean_external_test.py`; it removed 9 exact-overlap test images.
 - [x] Run `scripts/evaluate_models.py` for A1 and C1 on the corrected 23-letter clean test; discovered C1 maps every external Y image to X.
-- [ ] Build and train corrected C2 using the source YAML's real 32-class mapping; do not use C1 as the final model.
-- [ ] Keep the audit report, duplicate CSVs, clean-test report and clean metrics JSON in `results/`.
+- [x] Build and train corrected C2 using the source YAML's real 32-class mapping; do not use C1 as the final model.
+- [x] Evaluate C2 on the exact-hash-clean 3,480-image external test: precision 0.999, recall 1.000, mAP50 1.000, mAP50-95 0.975.
+- [ ] Keep the audit report, duplicate CSVs, clean-test report and clean metrics JSON in a committed `results/` evidence folder.
 
 ## 2. Operational threshold and error evidence
 
 - [ ] Run `scripts/calibrate_confidence_threshold.py` on the validation split only.
-- [ ] Put the selected confidence value into `realtime_sign_to_speech.py` or document it as a command-line argument.
+- [x] Keep the conservative 0.65 prototype default as a command-line argument; replace it with the validation-selected value after calibration.
 - [ ] Retain confusion matrices, PR/F1 curves, and representative external-A1 failure examples.
 - [x] Diagnose C1's Y failure: all 154 Y images predict X because source label ID 31 was incorrectly mapped as X in C1 training.
 - [ ] Run `scripts/benchmark_inference.py` locally and record latency/FPS.
@@ -25,7 +26,7 @@
 
 ## 4. Reproducibility and deployment
 
-- [ ] Commit this project to an accessible GitHub repository.
+- [x] Commit this project to an accessible GitHub repository.
 - [ ] Confirm `README.md` works from a clean environment.
-- [ ] Publish the Gradio app from `deployment/` if a cloud endpoint is required by the personalized evaluation sheet.
+- [x] Publish the C2 Gradio app from `deployment/` on Render: https://nsl-sign-to-speech.onrender.com
 - [ ] Do not commit private/raw data or API credentials.
