@@ -242,7 +242,7 @@ Remove `--mute` only when speech is wanted. Press `q` to end the demo.
 
 ### Live browser deployment
 
-The corrected C2 model is deployed as a public Hugging Face Space:
+The corrected C2 model is deployed as a public Render web service:
 [**NSL Sign Recognition Demo**](https://nsl-sign-to-speech.onrender.com/).
 
 It accepts an uploaded image or a single webcam snapshot, returns the detected

@@ -10,6 +10,7 @@ weights/
 *.pt
 !models/C2_best.pt
 *.onnx
+!models/C2_best.onnx
 *.engine
 *.cache
 __pycache__/
