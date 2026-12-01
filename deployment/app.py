@@ -1,4 +1,4 @@
-"""Browser-based C1 NSL sign recognizer for cloud deployment."""
+"""Browser-based C2 NSL sign recognizer for CPU cloud deployment."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from ultralytics import YOLO
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WEIGHTS = ROOT / "models" / "C1_best.pt"
+WEIGHTS = ROOT / "models" / "C2_best.pt"
 if not WEIGHTS.is_file():
     raise FileNotFoundError(f"Missing deployment model: {WEIGHTS}")
 MODEL = YOLO(str(WEIGHTS))
@@ -34,10 +34,14 @@ demo = gr.Interface(
     fn=predict,
     inputs=[gr.Image(type="numpy", label="Camera frame or image"), gr.Slider(0.1, 0.95, value=0.65, step=0.05, label="Confidence threshold")],
     outputs=[gr.Image(label="Detection"), gr.Textbox(label="Result")],
-    title="Nigerian Sign Language - C1 Sign Recognition",
+    title="Nigerian Sign Language - C2 Sign Recognition",
     description="Prototype for supported isolated signs. This is not a sentence-level translator.",
 )
 
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=int(os.getenv("PORT", "7860")))
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.getenv("PORT", "7860")),
+        show_error=True,
+    )

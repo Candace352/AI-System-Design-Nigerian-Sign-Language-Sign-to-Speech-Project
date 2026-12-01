@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: nsl-sign-to-speech
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deployment/Dockerfile
+    healthCheckPath: /

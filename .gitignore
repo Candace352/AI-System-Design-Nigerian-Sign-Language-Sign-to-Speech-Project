@@ -8,6 +8,7 @@ data/processed/*
 runs/
 weights/
 *.pt
+!models/C2_best.pt
 *.onnx
 *.engine
 *.cache

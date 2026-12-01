@@ -5,6 +5,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
 COPY deployment/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY deployment/app.py /app/deployment/app.py
-COPY models/C1_best.pt /app/models/C1_best.pt
+COPY models/C2_best.pt /app/models/C2_best.pt
 EXPOSE 7860
 CMD ["python", "deployment/app.py"]
