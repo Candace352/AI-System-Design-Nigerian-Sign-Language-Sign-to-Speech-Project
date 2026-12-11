@@ -12,7 +12,7 @@ first inference ~185 MB), and a full-size phone photo added another ~300 MB, so
 Render restarted the service with an out-of-memory error.
 
 The demo therefore serves the same C2 weights exported to ONNX
-(`models/C2_best.onnx`, 416x416 input) through `onnxruntime`, with no PyTorch or
+(`models/C2_best.onnx`, 640x640 input) through `onnxruntime`, with no PyTorch or
 Ultralytics in the container. Pre- and post-processing reproduce Ultralytics'
 letterbox and top-1 detection; on a parity check the ONNX app matched the `.pt`
 checkpoint on 27/27 images (same label, confidence equal to 4 decimals, boxes
@@ -21,12 +21,14 @@ within ~2 px).
 Uploads are decoded directly at reduced size (longest side 960 px, JPEG draft
 decoding), so a 12 MP photo never exists in memory at full resolution.
 
-Measured locally (6 requests including five 4032x3024 photos):
+The following historical local measurement was made with the earlier 416 × 416
+ONNX export (6 requests including five 4032x3024 photos). The 640 × 640 export
+must be benchmarked separately before making a latency or memory claim:
 
 | Runtime | Peak RSS | Time per large photo |
 |---|---|---|
 | PyTorch + Ultralytics (previous) | ~970 MB | ~2.0 s |
-| ONNX Runtime (current) | ~285 MB | ~0.5 s |
+| ONNX Runtime (earlier 416 × 416 export) | ~285 MB | ~0.5 s |
 
 The free instance may still sleep while idle and take roughly a minute to wake.
 For a reliability-critical or concurrent public service, use a larger paid
@@ -37,6 +39,8 @@ instance and benchmark the chosen configuration separately.
 - `deployment/app.py` loads `models/C2_best.onnx`.
 - `scripts/export_c2_onnx.py` regenerates it from `models/C2_best.pt`; re-run it
   whenever the checkpoint changes.
+- Wide camera frames are centre-cropped to 4:3 before inference, matching the
+  aspect ratio of the 640 × 480 training images more closely.
 - `deployment/Dockerfile` installs the fixed Python dependencies and launches
   the Gradio server.
 - Render provides a `PORT`; the app binds to it automatically.

@@ -3,7 +3,7 @@
 Usage:
     python scripts/export_c2_onnx.py
 
-Writes models/C2_best.onnx (static 416x416 input, opset 17). The weights are
+Writes models/C2_best.onnx (static 640x640 input, opset 17). The weights are
 unchanged; only the runtime format differs. Re-run after replacing C2_best.pt.
 """
 
@@ -14,7 +14,7 @@ from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parents[1]
 checkpoint = ROOT / "models" / "C2_best.pt"
-exported = Path(YOLO(str(checkpoint)).export(format="onnx", imgsz=416, dynamic=False, simplify=True, opset=17))
+exported = Path(YOLO(str(checkpoint)).export(format="onnx", imgsz=640, dynamic=False, simplify=True, opset=17))
 target = ROOT / "models" / "C2_best.onnx"
 if exported.resolve() != target.resolve():
     shutil.move(str(exported), target)

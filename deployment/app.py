@@ -29,8 +29,8 @@ WEIGHTS = ROOT / "models" / "C2_best.onnx"
 if not WEIGHTS.is_file():
     raise FileNotFoundError(f"Missing deployment model: {WEIGHTS}")
 
-# Longest side an upload is decoded to. The model only sees 416 px, so larger
-# inputs add memory without adding information.
+# Longest side an upload is decoded to. The model receives a 640-pixel
+# letterboxed image, so larger inputs add memory without adding detail.
 MAX_INPUT_SIDE = int(os.getenv("MAX_INPUT_SIDE", "960"))
 # Refuse absurd uploads (decompression bombs) before decoding them.
 Image.MAX_IMAGE_PIXELS = int(os.getenv("MAX_IMAGE_PIXELS", "60000000"))
@@ -43,7 +43,7 @@ _options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
 SESSION = ort.InferenceSession(str(WEIGHTS), _options, providers=["CPUExecutionProvider"])
 INPUT = SESSION.get_inputs()[0]
 INPUT_NAME = INPUT.name
-INPUT_SIZE = int(INPUT.shape[2])  # static export, e.g. 416
+INPUT_SIZE = int(INPUT.shape[2])  # static export, e.g. 640
 
 # Ultralytics stores class names in the ONNX metadata as a Python dict literal.
 _names_raw = SESSION.get_modelmeta().custom_metadata_map.get("names", "{}")
@@ -68,6 +68,21 @@ def _load_rgb(path: str) -> np.ndarray:
         im = im.convert("RGB")
         im.thumbnail((MAX_INPUT_SIDE, MAX_INPUT_SIDE), Image.Resampling.LANCZOS)
         return np.asarray(im).copy()
+
+
+def _centre_crop_wide_frame(rgb: np.ndarray) -> np.ndarray:
+    """Crop a wide camera image to the 4:3 aspect ratio used in training.
+
+    The source images are 640 x 480. Browser cameras commonly produce 16:9
+    frames; retaining that extra width makes the signing hand much smaller
+    before the model's square letterbox resize.
+    """
+    height, width = rgb.shape[:2]
+    if width / height <= 4 / 3:
+        return rgb
+    crop_width = int(height * 4 / 3)
+    left = (width - crop_width) // 2
+    return rgb[:, left : left + crop_width]
 
 
 def _letterbox(rgb: np.ndarray) -> tuple[np.ndarray, float, float, float]:
@@ -133,6 +148,7 @@ def predict(image_path, confidence: float):
         return None, "Image is too large. Please upload a photo under 60 megapixels."
     except Exception:
         return None, "Could not read that image. Please upload a JPG, PNG or WEBP photo."
+    rgb = _centre_crop_wide_frame(rgb)
     found = detect(rgb, float(confidence))
     if found is None:
         message = "No supported isolated sign detected above the confidence threshold."
@@ -148,7 +164,7 @@ def predict(image_path, confidence: float):
 demo = gr.Interface(
     fn=predict,
     inputs=[
-        gr.Image(type="filepath", label="Camera frame or image"),
+        gr.Image(type="filepath", label="Camera frame or image", mirror_webcam=False),
         gr.Slider(0.1, 0.95, value=0.65, step=0.05, label="Confidence threshold"),
     ],
     outputs=[gr.Image(label="Detection", format="jpeg"), gr.Textbox(label="Result")],
